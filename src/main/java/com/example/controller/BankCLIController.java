@@ -5,7 +5,7 @@ import com.example.entity.Transaction;
 import com.example.service.AccountService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
-import org.springframework.stereotype.Component;
+
 
 import java.math.BigDecimal;
 import java.time.format.DateTimeFormatter;
