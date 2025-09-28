@@ -113,13 +113,7 @@ public class Account {
         return updatedAt;
     }
     
-    public BigDecimal getInitialBalance() {
-        return initialBalance;
-    }
-    
-    public void setInitialBalance(BigDecimal initialBalance) {
-        this.initialBalance = initialBalance;
-    }    public void setUpdatedAt(LocalDateTime updatedAt) {
+    public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
     }
     
