@@ -12,7 +12,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Scanner;
 
-@Component
+//@Component
 public class BankCLIController implements CommandLineRunner {
     
     @Autowired

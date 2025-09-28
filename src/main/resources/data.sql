@@ -5,7 +5,8 @@ INSERT INTO accounts (account_number, account_holder_name, balance, created_at) 
 ('ACC001', 'John Doe', 1000.00, CURRENT_TIMESTAMP),
 ('ACC002', 'Jane Smith', 2500.50, CURRENT_TIMESTAMP),
 ('ACC003', 'Bob Johnson', 750.25, CURRENT_TIMESTAMP),
-('ACC004', 'Alice Brown', 5000.00, CURRENT_TIMESTAMP);
+('ACC004', 'Alice Brown', 5000.00, CURRENT_TIMESTAMP),
+('ACC005', 'Test User', 0.00, CURRENT_TIMESTAMP);
 
 -- Insert sample transactions
 -- Initial deposits for the accounts

@@ -31,6 +31,10 @@ public class Account {
     @DecimalMin(value = "0.0", message = "Balance cannot be negative")
     private BigDecimal balance;
     
+    // Transient field for form binding only
+    @Transient
+    private BigDecimal initialBalance = BigDecimal.ZERO; // Initialize with default value
+    
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
     
@@ -89,6 +93,14 @@ public class Account {
         this.updatedAt = LocalDateTime.now();
     }
     
+    public BigDecimal getInitialBalance() {
+        return initialBalance;
+    }
+    
+    public void setInitialBalance(BigDecimal initialBalance) {
+        this.initialBalance = initialBalance;
+    }
+    
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
@@ -96,12 +108,18 @@ public class Account {
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
     }
-    
+
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
     }
     
-    public void setUpdatedAt(LocalDateTime updatedAt) {
+    public BigDecimal getInitialBalance() {
+        return initialBalance;
+    }
+    
+    public void setInitialBalance(BigDecimal initialBalance) {
+        this.initialBalance = initialBalance;
+    }    public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
     }
     

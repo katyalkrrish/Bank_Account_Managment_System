@@ -28,7 +28,7 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
     /**
      * Find all transactions for a specific account (both incoming and outgoing)
      */
-    @Query("SELECT t FROM Transaction t WHERE t.fromAccount = :account OR t.toAccount = :account ORDER BY t.transactionDate DESC")
+    @Query("SELECT t FROM Transaction t LEFT JOIN FETCH t.fromAccount LEFT JOIN FETCH t.toAccount WHERE t.fromAccount = :account OR t.toAccount = :account ORDER BY t.transactionDate DESC")
     List<Transaction> findByAccount(@Param("account") Account account);
     
     /**

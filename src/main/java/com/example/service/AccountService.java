@@ -25,6 +25,10 @@ public class AccountService {
     private TransactionRepository transactionRepository;
     
     public Account createAccount(String accountNumber, String accountHolderName, BigDecimal initialBalance) {
+        return createAccount(accountNumber, accountHolderName, initialBalance, "Initial deposit");
+    }
+    
+    public Account createAccount(String accountNumber, String accountHolderName, BigDecimal initialBalance, String description) {
         if (accountRepository.existsByAccountNumber(accountNumber)) {
             throw new IllegalArgumentException("Account number already exists: " + accountNumber);
         }
@@ -42,12 +46,30 @@ public class AccountService {
             initialTransaction.setToAccount(savedAccount);
             initialTransaction.setAmount(initialBalance);
             initialTransaction.setTransactionType(TransactionType.DEPOSIT);
-            initialTransaction.setDescription("Initial deposit");
+            initialTransaction.setDescription(description != null && !description.trim().isEmpty() ? description : "Initial deposit");
             initialTransaction.setBalanceAfter(initialBalance);
             transactionRepository.save(initialTransaction);
         }
         
         return savedAccount;
+    }
+    
+    // Overloaded method for web controller - auto-generates account number
+    public Account createAccount(String accountHolderName, BigDecimal initialBalance) {
+        String accountNumber = generateAccountNumber();
+        return createAccount(accountNumber, accountHolderName, initialBalance);
+    }
+    
+    // Overloaded method with custom description for initial deposit
+    public Account createAccount(String accountHolderName, BigDecimal initialBalance, String description) {
+        String accountNumber = generateAccountNumber();
+        return createAccount(accountNumber, accountHolderName, initialBalance, description);
+    }
+    
+    private String generateAccountNumber() {
+        // Generate a unique 10-digit account number
+        long timestamp = System.currentTimeMillis();
+        return String.valueOf(timestamp).substring(3); // Take last 10 digits
     }
     
     public Optional<Account> findAccountByNumber(String accountNumber) {
@@ -60,6 +82,11 @@ public class AccountService {
     
     public List<Account> getAllAccounts() {
         return accountRepository.findAll();
+    }
+    
+    public Account getAccountByNumber(String accountNumber) {
+        return accountRepository.findByAccountNumber(accountNumber)
+                .orElseThrow(() -> new IllegalArgumentException("Account not found: " + accountNumber));
     }
     
     public Account deposit(String accountNumber, BigDecimal amount, String description) {
@@ -84,6 +111,11 @@ public class AccountService {
         transactionRepository.save(transaction);
         
         return updatedAccount;
+    }
+    
+    // Overloaded method for web controller
+    public Account deposit(String accountNumber, BigDecimal amount) {
+        return deposit(accountNumber, amount, "Web deposit");
     }
     
     public Account withdraw(String accountNumber, BigDecimal amount, String description) {
@@ -112,6 +144,11 @@ public class AccountService {
         transactionRepository.save(transaction);
         
         return updatedAccount;
+    }
+    
+    // Overloaded method for web controller
+    public Account withdraw(String accountNumber, BigDecimal amount) {
+        return withdraw(accountNumber, amount, "Web withdrawal");
     }
     
     public void transfer(String fromAccountNumber, String toAccountNumber, BigDecimal amount, String description) {
@@ -143,22 +180,40 @@ public class AccountService {
         accountRepository.save(fromAccount);
         accountRepository.save(toAccount);
         
-        // Record transfer transaction
-        Transaction transaction = new Transaction();
-        transaction.setFromAccount(fromAccount);
-        transaction.setToAccount(toAccount);
-        transaction.setAmount(amount);
-        transaction.setTransactionType(TransactionType.TRANSFER);
-        transaction.setDescription(description != null ? description : "Transfer");
-        transaction.setBalanceAfter(fromNewBalance);
-        transactionRepository.save(transaction);
+        // Create sender transaction (withdrawal)
+        Transaction senderTransaction = new Transaction();
+        senderTransaction.setFromAccount(fromAccount);
+        senderTransaction.setTransactionType(TransactionType.WITHDRAWAL);
+        senderTransaction.setAmount(amount);
+        senderTransaction.setBalanceAfter(fromNewBalance);
+        senderTransaction.setDescription("Transfer to Account: " + toAccountNumber);
+        transactionRepository.save(senderTransaction);
+
+        // Create receiver transaction (deposit)  
+        Transaction receiverTransaction = new Transaction();
+        receiverTransaction.setToAccount(toAccount);
+        receiverTransaction.setTransactionType(TransactionType.DEPOSIT);
+        receiverTransaction.setAmount(amount);
+        receiverTransaction.setBalanceAfter(toNewBalance);
+        receiverTransaction.setDescription("Transfer from Account: " + fromAccountNumber);
+        transactionRepository.save(receiverTransaction);
+    }
+    
+    // Overloaded method for web controller
+    public void transfer(String fromAccountNumber, String toAccountNumber, BigDecimal amount) {
+        transfer(fromAccountNumber, toAccountNumber, amount, "Web transfer");
     }
     
     public List<Transaction> getAccountHistory(String accountNumber) {
         Account account = accountRepository.findByAccountNumber(accountNumber)
                 .orElseThrow(() -> new IllegalArgumentException("Account not found: " + accountNumber));
-        
+
         return transactionRepository.findByAccount(account);
+    }
+    
+    // Alias method for web controller
+    public List<Transaction> getTransactionHistory(String accountNumber) {
+        return getAccountHistory(accountNumber);
     }
     
     public BigDecimal getAccountBalance(String accountNumber) {
@@ -166,5 +221,25 @@ public class AccountService {
                 .orElseThrow(() -> new IllegalArgumentException("Account not found: " + accountNumber));
         
         return account.getBalance();
+    }
+    
+    // Delete account
+    public void deleteAccount(String accountNumber) {
+        Account account = accountRepository.findByAccountNumber(accountNumber)
+                .orElseThrow(() -> new IllegalArgumentException("Account not found: " + accountNumber));
+        
+        // Check if account has any remaining balance
+        if (account.getBalance().compareTo(BigDecimal.ZERO) != 0) {
+            throw new IllegalArgumentException("Cannot delete account with non-zero balance. Current balance: ₹" + account.getBalance());
+        }
+        
+        // Delete all transactions associated with this account first
+        List<Transaction> transactions = transactionRepository.findByAccount(account);
+        if (!transactions.isEmpty()) {
+            transactionRepository.deleteAll(transactions);
+        }
+        
+        // Delete the account
+        accountRepository.delete(account);
     }
 }

@@ -23,6 +23,20 @@
       <version>${spring.boot.version}</version>
     </dependency>
     
+    <!-- Spring Boot Web (includes Spring MVC) -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-web</artifactId>
+      <version>${spring.boot.version}</version>
+    </dependency>
+    
+    <!-- Thymeleaf Template Engine -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-thymeleaf</artifactId>
+      <version>${spring.boot.version}</version>
+    </dependency>
+    
     <!-- Spring Boot JPA (includes Hibernate) -->
     <dependency>
       <groupId>org.springframework.boot</groupId>
@@ -30,7 +44,7 @@
       <version>${spring.boot.version}</version>
     </dependency>
     
-    <!-- Spring Boot JDBC -->
+    <!-- Spring Boot JDBC -->   
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-jdbc</artifactId>
@@ -87,6 +101,9 @@
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-maven-plugin</artifactId>
         <version>${spring.boot.version}</version>
+        <configuration>
+          <mainClass>com.example.App</mainClass>
+        </configuration>
         <executions>
           <execution>
             <goals>

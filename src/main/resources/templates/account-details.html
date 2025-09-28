@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${account.accountHolderName + ' - Account Details - Bank Management System'}">Account Details - Bank Management System</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" th:href="@{/}">
+                <i class="fas fa-university me-2"></i>
+                Bank Management System
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/}">
+                            <i class="fas fa-tachometer-alt me-1"></i>Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/create-account}">
+                            <i class="fas fa-plus-circle me-1"></i>Create Account
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/accounts}">
+                            <i class="fas fa-list me-1"></i>All Accounts
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/transfer}">
+                            <i class="fas fa-exchange-alt me-1"></i>Transfer
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mt-4">
+        <!-- Page Header -->
+        <div class="row mb-4">
+            <div class="col-12 d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="display-4">
+                        <i class="fas fa-user-circle text-primary me-3"></i>
+                        Account Details
+                    </h1>
+                    <p class="lead text-muted">Account Information & Transaction History</p>
+                </div>
+                <div>
+                    <a th:href="@{/accounts}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Accounts
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Account Details Card -->
+        <div class="card shadow-lg">
+            <div class="card-header bg-gradient bg-primary text-white">
+                <h3 class="card-title mb-0">
+                    <i class="fas fa-id-card me-2"></i>
+                    Account Information
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="row g-4">
+                    <!-- Account Number -->
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center p-3 bg-light rounded">
+                            <div class="icon-wrapper me-3">
+                                <i class="fas fa-hashtag fa-2x text-primary"></i>
+                            </div>
+                            <div>
+                                <small class="text-muted d-block">Account Number</small>
+                                <h5 class="mb-0" th:text="${account.accountNumber}">123456789</h5>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Account Holder -->
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center p-3 bg-light rounded">
+                            <div class="icon-wrapper me-3">
+                                <i class="fas fa-user fa-2x text-success"></i>
+                            </div>
+                            <div>
+                                <small class="text-muted d-block">Account Holder</small>
+                                <h5 class="mb-0" th:text="${account.accountHolderName}">John Doe</h5>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Current Balance -->
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center p-3 bg-light rounded">
+                            <div class="icon-wrapper me-3">
+                                <i class="fas fa-dollar-sign fa-2x text-warning"></i>
+                            </div>
+                            <div>
+                                <small class="text-muted d-block">Current Balance</small>
+                                <h5 class="mb-0" 
+                                    th:classappend="${account.balance >= 0} ? 'text-success' : 'text-danger'"
+                                    th:text="'₹' + ${#numbers.formatDecimal(account.balance, 1, 2)}">
+                                    $1,000.00
+                                </h5>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Account Created -->
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center p-3 bg-light rounded">
+                            <div class="icon-wrapper me-3">
+                                <i class="fas fa-calendar-alt fa-2x text-info"></i>
+                            </div>
+                            <div>
+                                <small class="text-muted d-block">Account Created</small>
+                                <h6 class="mb-0" th:text="${#temporals.format(account.createdAt, 'MMM dd, yyyy')}">
+                                    Jan 15, 2025
+                                </h6>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="d-flex flex-wrap gap-2 justify-content-center">
+                            <a th:href="@{'/deposit/' + ${account.accountNumber}}" class="btn btn-success btn-lg">
+                                <i class="fas fa-plus-circle me-2"></i>Deposit Money
+                            </a>
+                            <a th:href="@{'/withdraw/' + ${account.accountNumber}}" class="btn btn-warning btn-lg">
+                                <i class="fas fa-minus-circle me-2"></i>Withdraw Money
+                            </a>
+                            <a th:href="@{'/transfer'}" class="btn btn-info btn-lg">
+                                <i class="fas fa-exchange-alt me-2"></i>Transfer Funds
+                            </a>
+                            <button type="button" 
+                                    class="btn btn-danger btn-lg" 
+                                    data-bs-toggle="modal" 
+                                    data-bs-target="#deleteModal"
+                                    th:disabled="${account.balance > 0}">
+                                <i class="fas fa-trash-alt me-2"></i>Delete Account
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Transaction History Card -->
+        <div class="card shadow-lg mt-4" th:if="${transactions != null and !transactions.isEmpty()}">
+            <div class="card-header bg-gradient bg-primary text-white d-flex justify-content-between align-items-center">
+                <h3 class="card-title mb-0">
+                    <i class="fas fa-history me-2"></i>
+                    Transaction History
+                </h3>
+                <div class="d-flex align-items-center">
+                    <small class="me-3">
+                        <i class="fas fa-list me-1"></i>
+                        <span id="transactionCount" th:text="${#lists.size(transactions)}">0</span> transactions
+                    </small>
+                    <div class="btn-group" role="group">
+                        <button type="button" class="btn btn-sm btn-outline-light" onclick="toggleDateFormat()">
+                            <i class="fas fa-clock me-1"></i>Format
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Transaction Search and Filter -->
+            <div class="card-body border-bottom">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text">
+                                <i class="fas fa-search"></i>
+                            </span>
+                            <input type="text" 
+                                   class="form-control" 
+                                   id="transactionSearch" 
+                                   placeholder="Search transactions..."
+                                   onkeyup="searchTransactions()">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select form-select-sm" id="transactionTypeFilter" onchange="filterTransactions()">
+                            <option value="all">All Types</option>
+                            <option value="DEPOSIT">Deposits</option>
+                            <option value="WITHDRAWAL">Withdrawals</option>
+                            <option value="TRANSFER">Transfers</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select form-select-sm" id="transactionSort" onchange="sortTransactions()">
+                            <option value="date-desc">Newest First</option>
+                            <option value="date-asc">Oldest First</option>
+                            <option value="amount-desc">Highest Amount</option>
+                            <option value="amount-asc">Lowest Amount</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="button" class="btn btn-sm btn-outline-secondary w-100" onclick="clearTransactionFilters()">
+                            <i class="fas fa-times me-1"></i>Clear
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Filter Results Summary -->
+                <div class="mt-2 d-none" id="transactionFilterSummary">
+                    <div class="alert alert-info alert-sm mb-0 py-2">
+                        <i class="fas fa-filter me-1"></i>
+                        <span id="filterResultsText">Showing filtered results</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0" id="transactionTable">
+                        <thead class="bg-light sticky-top">
+                            <tr>
+                                <th scope="col" class="px-3 py-3">
+                                    <i class="fas fa-calendar me-1 text-primary"></i>Date & Time
+                                </th>
+                                <th scope="col" class="px-3 py-3">
+                                    <i class="fas fa-exchange-alt me-1 text-primary"></i>Type
+                                </th>
+                                <th scope="col" class="text-end px-3 py-3">
+                                    <i class="fas fa-dollar-sign me-1 text-primary"></i>Amount
+                                </th>
+                                <th scope="col" class="px-3 py-3">
+                                    <i class="fas fa-building me-1 text-primary"></i>Account Details
+                                </th>
+                                <th scope="col" class="text-end px-3 py-3">
+                                    <i class="fas fa-wallet me-1 text-primary"></i>Balance After
+                                </th>
+                                <th scope="col" class="px-3 py-3">
+                                    <i class="fas fa-sticky-note me-1 text-primary"></i>Description
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="transaction : ${transactions}" class="transaction-row">
+                                <td class="px-3 py-3">
+                                    <div class="d-flex flex-column">
+                                        <span class="fw-medium text-dark date-full" 
+                                              th:text="${#temporals.format(transaction.transactionDate, 'MMM dd, yyyy')}"></span>
+                                        <small class="text-muted date-time" 
+                                               th:text="${#temporals.format(transaction.transactionDate, 'HH:mm:ss')}"></small>
+                                    </div>
+                                </td>
+                                <td class="px-3 py-3">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas me-2 fa-exchange-alt text-info" 
+                                           th:classappend="${#strings.toString(transaction.transactionType) == 'DEPOSIT'} ? 'fa-arrow-down text-success' : 
+                                                          (${#strings.toString(transaction.transactionType) == 'WITHDRAWAL'} ? 'fa-arrow-up text-warning' : 'fa-exchange-alt text-info')"></i>
+                                        <span class="badge rounded-pill px-3 py-2 bg-info" 
+                                              th:classappend="${#strings.toString(transaction.transactionType) == 'DEPOSIT'} ? 'bg-success' : 
+                                                             (${#strings.toString(transaction.transactionType) == 'WITHDRAWAL'} ? 'bg-warning text-dark' : 'bg-info')"
+                                              th:text="${transaction.transactionType}"></span>
+                                    </div>
+                                </td>
+                                <td class="text-end px-3 py-3">
+                                    <div class="d-flex flex-column align-items-end">
+                                        <!-- For DEPOSIT: always green (credit to account) -->
+                                        <span th:if="${transaction.transactionType.name() == 'DEPOSIT'}" 
+                                              class="fs-6 fw-bold text-success">
+                                            +<span th:text="'₹' + ${#numbers.formatDecimal(transaction.amount, 1, 2)}"></span>
+                                        </span>
+                                        
+                                        <!-- For WITHDRAWAL: always red (debit from account) -->
+                                        <span th:if="${transaction.transactionType.name() == 'WITHDRAWAL'}" 
+                                              class="fs-6 fw-bold text-danger">
+                                            -<span th:text="'₹' + ${#numbers.formatDecimal(transaction.amount, 1, 2)}"></span>
+                                        </span>
+                                        
+                                        <!-- For TRANSFER: red if sender (debit), green if receiver (credit) -->
+                                        <span th:if="${transaction.transactionType.name() == 'TRANSFER'}" 
+                                              class="fs-6 fw-bold"
+                                              th:classappend="${transaction.fromAccount != null and transaction.fromAccount.id == account.id} ? 'text-danger' : 'text-success'">
+                                            <span th:if="${transaction.fromAccount != null and transaction.fromAccount.id == account.id}">-</span>
+                                            <span th:if="${transaction.toAccount != null and transaction.toAccount.id == account.id}">+</span>
+                                            <span th:text="'₹' + ${#numbers.formatDecimal(transaction.amount, 1, 2)}"></span>
+                                        </span>
+                                    </div>
+                                </td>
+                                <td class="px-3 py-3">
+                                    <div class="d-flex flex-column">
+                                        <!-- For Transfer transactions, show from/to account details -->
+                                        <div th:if="${#strings.toString(transaction.transactionType) == 'TRANSFER'}">
+                                            <small class="text-muted">
+                                                <i class="fas fa-arrow-right me-1"></i>
+                                                From: <span th:text="${transaction.fromAccount != null ? transaction.fromAccount.accountNumber : 'N/A'}"></span>
+                                            </small>
+                                            <br>
+                                            <small class="text-muted">
+                                                <i class="fas fa-arrow-right me-1"></i>
+                                                To: <span th:text="${transaction.toAccount != null ? transaction.toAccount.accountNumber : 'N/A'}"></span>
+                                            </small>
+                                        </div>
+                                        <!-- For Deposit/Withdrawal, show current account -->
+                                        <div th:if="${#strings.toString(transaction.transactionType) != 'TRANSFER'}">
+                                            <small class="text-muted">
+                                                <i class="fas fa-user me-1"></i>
+                                                <span th:text="${account.accountHolderName}"></span>
+                                            </small>
+                                            <br>
+                                            <small class="text-muted">
+                                                <i class="fas fa-hashtag me-1"></i>
+                                                <span th:text="${account.accountNumber}"></span>
+                                            </small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="text-end px-3 py-3">
+                                    <div class="d-flex flex-column align-items-end">
+                                        <span class="fw-medium text-dark" 
+                                              th:text="'₹' + ${#numbers.formatDecimal(transaction.balanceAfter, 1, 2)}"></span>
+                                        <small class="text-muted">after transaction</small>
+                                    </div>
+                                </td>
+                                <td class="px-3 py-3">
+                                    <div class="description-cell">
+                                        <!-- Show description if it exists and is not empty -->
+                                        <div th:if="${transaction.description != null and !#strings.isEmpty(#strings.trim(transaction.description))}">
+                                            <div class="d-flex align-items-start">
+                                                <i class="fas fa-quote-left text-muted me-2 mt-1" style="font-size: 0.75rem;"></i>
+                                                <div>
+                                                    <span class="text-dark fw-medium" th:text="${transaction.description}"></span>
+                                                    <br>
+                                                    <small class="text-muted">
+                                                        <i class="fas fa-sticky-note me-1"></i>Transaction Note
+                                                    </small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <!-- Show default message if no description -->
+                                        <div th:if="${transaction.description == null or #strings.isEmpty(#strings.trim(transaction.description))}">
+                                            <span class="text-muted fst-italic">
+                                                <i class="fas fa-minus me-1"></i>No description
+                                            </span>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Transaction Summary Footer -->
+                <div class="card-footer bg-light">
+                    <div class="row text-center">
+                        <div class="col-md-4">
+                            <div class="d-flex align-items-center justify-content-center">
+                                <i class="fas fa-arrow-down text-success me-2"></i>
+                                <div>
+                                    <small class="text-muted d-block">Total Deposits</small>
+                                    <span class="fw-bold text-success" 
+                                          th:text="'₹' + ${#numbers.formatDecimal(totalDeposits, 1, 2)}">₹0</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="d-flex align-items-center justify-content-center">
+                                <i class="fas fa-arrow-up text-danger me-2"></i>
+                                <div>
+                                    <small class="text-muted d-block">Total Withdrawals</small>
+                                    <span class="fw-bold text-danger" 
+                                          th:text="'₹' + ${#numbers.formatDecimal(totalWithdrawals, 1, 2)}">₹0</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="d-flex align-items-center justify-content-center">
+                                <i class="fas fa-exchange-alt text-primary me-2"></i>
+                                <div>
+                                    <small class="text-muted d-block">Total Transfers</small>
+                                    <span class="fw-bold text-primary" 
+                                          th:text="'₹' + ${#numbers.formatDecimal(totalTransfers, 1, 2)}">₹0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- No Transactions Message -->
+        <div class="card shadow-lg mt-4" th:if="${transactions == null or transactions.isEmpty()}">
+            <div class="card-body text-center py-5">
+                <div class="mb-4">
+                    <i class="fas fa-history fa-4x text-muted mb-3 opacity-50"></i>
+                    <h3 class="text-muted mb-3">No Transaction History</h3>
+                    <p class="text-muted mb-4">This account hasn't performed any transactions yet. Start by making a deposit, withdrawal, or transfer.</p>
+                </div>
+                
+                <!-- Quick Action Buttons -->
+                <div class="d-flex flex-wrap gap-2 justify-content-center">
+                    <a th:href="@{'/deposit/' + ${account.accountNumber}}" class="btn btn-success btn-lg">
+                        <i class="fas fa-plus-circle me-2"></i>Make First Deposit
+                    </a>
+                    <a th:href="@{'/transfer'}" class="btn btn-info btn-lg">
+                        <i class="fas fa-exchange-alt me-2"></i>Transfer Money
+                    </a>
+                </div>
+                
+                <!-- Help Text -->
+                <div class="mt-4 p-3 bg-light rounded">
+                    <small class="text-muted">
+                        <i class="fas fa-info-circle me-1"></i>
+                        <strong>Getting Started:</strong> All your deposits, withdrawals, and transfers will appear here with detailed information including timestamps, amounts, and running balance.
+                    </small>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Delete Account Modal -->
+    <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title" id="deleteModalLabel">
+                        <i class="fas fa-exclamation-triangle me-2"></i>Delete Account Confirmation
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>Warning:</strong> This action cannot be undone!
+                    </div>
+                    <p>Are you sure you want to delete this account?</p>
+                    <div class="bg-light p-3 rounded">
+                        <strong>Account Number:</strong> <span th:text="${account.accountNumber}"></span><br>
+                        <strong>Account Holder:</strong> <span th:text="${account.accountHolderName}"></span><br>
+                        <strong>Current Balance:</strong> <span th:text="'₹' + ${#numbers.formatDecimal(account.balance, 1, 2)}"></span>
+                    </div>
+                    <p class="text-muted mt-2">
+                        <small><strong>Note:</strong> Only accounts with zero balance can be deleted.</small>
+                    </p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-2"></i>Cancel
+                    </button>
+                    <form th:action="@{'/delete-account/' + ${account.accountNumber}}" method="post" style="display: inline;">
+                        <button type="submit" class="btn btn-danger" th:disabled="${account.balance > 0}">
+                            <i class="fas fa-trash-alt me-2"></i>Delete Account
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-light mt-5 py-4">
+        <div class="container text-center">
+            <p class="text-muted mb-0">
+                &copy; 2025 Bank Management System. Built with Spring Boot & Hibernate.
+            </p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom CSS for Transaction History -->
+    <style>
+        .transaction-row {
+            transition: all 0.2s ease-in-out;
+            border-left: 4px solid transparent;
+        }
+        
+        .transaction-row:hover {
+            background-color: #f8f9fa;
+            border-left-color: #0d6efd;
+            transform: translateX(2px);
+        }
+        
+        .description-cell {
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .description-cell:hover {
+            overflow: visible;
+            white-space: normal;
+            word-wrap: break-word;
+        }
+        
+        .sticky-top {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        .badge.rounded-pill {
+            font-size: 0.75rem;
+            min-width: 80px;
+        }
+        
+        .card-footer {
+            border-top: 2px solid #dee2e6;
+        }
+        
+        /* Animation for amount changes */
+        .transaction-amount {
+            transition: all 0.3s ease;
+        }
+        
+        /* Custom scrollbar for table */
+        .table-responsive::-webkit-scrollbar {
+            height: 8px;
+        }
+        
+        .table-responsive::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        .table-responsive::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 10px;
+        }
+        
+        .table-responsive::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .transaction-row td {
+                padding: 0.5rem !important;
+                font-size: 0.875rem;
+            }
+            
+            .description-cell {
+                max-width: 120px;
+            }
+            
+            .card-footer .col-md-4 {
+                margin-bottom: 1rem;
+            }
+        }
+    </style>
+    
+    <!-- Custom JavaScript for Transaction History -->
+    <script>
+        let dateFormatLong = true;
+        let originalTransactionData = [];
+        let totalTransactionCount = 0;
+        
+        // Store original transaction data when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            const transactionRows = document.querySelectorAll('#transactionTable tbody .transaction-row');
+            totalTransactionCount = transactionRows.length;
+            
+            transactionRows.forEach(row => {
+                const dateText = row.querySelector('.date-full').textContent.trim();
+                const typeText = row.querySelector('.badge').textContent.trim();
+                const amountText = row.querySelector('.transaction-amount, .fs-6').textContent.trim();
+                const descriptionElement = row.querySelector('.description-cell .text-dark, .description-cell .fw-medium');
+                const descriptionText = descriptionElement ? descriptionElement.textContent.trim() : '';
+                const balanceAfterText = row.querySelector('.fw-medium').textContent.trim();
+                
+                originalTransactionData.push({
+                    element: row,
+                    date: dateText,
+                    type: typeText.toUpperCase(),
+                    amount: parseFloat(amountText.replace(/[$,+-]/g, '')),
+                    description: descriptionText.toLowerCase(),
+                    balanceAfter: parseFloat(balanceAfterText.replace(/[$,]/g, '')),
+                    originalIndex: originalTransactionData.length
+                });
+            });
+        });
+        
+        function toggleDateFormat() {
+            const dateFullElements = document.querySelectorAll('.date-full');
+            const dateTimeElements = document.querySelectorAll('.date-time');
+            
+            dateFullElements.forEach(element => {
+                if (dateFormatLong) {
+                    // Show relative time (e.g., "2 hours ago")
+                    const dateText = element.textContent;
+                    element.textContent = getRelativeTime(dateText);
+                } else {
+                    // Show full date
+                    element.setAttribute('data-original', element.textContent);
+                    location.reload(); // Simple reload to get original format
+                }
+            });
+            
+            dateFormatLong = !dateFormatLong;
+        }
+        
+        function getRelativeTime(dateString) {
+            const date = new Date(dateString);
+            const now = new Date();
+            const diffInSeconds = Math.floor((now - date) / 1000);
+            
+            const intervals = [
+                { label: 'year', seconds: 31536000 },
+                { label: 'month', seconds: 2592000 },
+                { label: 'day', seconds: 86400 },
+                { label: 'hour', seconds: 3600 },
+                { label: 'minute', seconds: 60 }
+            ];
+            
+            for (let interval of intervals) {
+                const count = Math.floor(diffInSeconds / interval.seconds);
+                if (count > 0) {
+                    return count === 1 ? `1 ${interval.label} ago` : `${count} ${interval.label}s ago`;
+                }
+            }
+            return 'Just now';
+        }
+        
+        // Add hover effects and tooltips
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add tooltips to badges
+            const badges = document.querySelectorAll('.badge');
+            badges.forEach(badge => {
+                badge.setAttribute('title', 'Transaction Type: ' + badge.textContent);
+            });
+            
+            // Add tooltips to amounts
+            const amounts = document.querySelectorAll('.transaction-amount');
+            amounts.forEach(amount => {
+                amount.setAttribute('title', 'Click to see transaction details');
+            });
+            
+            // Add smooth scrolling to table
+            const tableContainer = document.querySelector('.table-responsive');
+            if (tableContainer && tableContainer.scrollWidth > tableContainer.clientWidth) {
+                tableContainer.style.background = 'linear-gradient(90deg, transparent, rgba(0,0,0,0.1), transparent)';
+            }
+        });
+        
+        // Transaction search functionality
+        function searchTransactions() {
+            const searchTerm = document.getElementById('transactionSearch').value.toLowerCase().trim();
+            const rows = document.querySelectorAll('#transactionTable tbody .transaction-row');
+            let visibleCount = 0;
+            
+            rows.forEach(row => {
+                const descriptionElement = row.querySelector('.description-cell .fw-medium, .description-cell .text-dark');
+                const description = descriptionElement ? descriptionElement.textContent.toLowerCase() : '';
+                const type = row.querySelector('.badge').textContent.toLowerCase();
+                const amount = row.querySelector('.fs-6, .transaction-amount').textContent.toLowerCase();
+                
+                const matchesSearch = searchTerm === '' || 
+                                    description.includes(searchTerm) ||
+                                    type.includes(searchTerm) ||
+                                    amount.includes(searchTerm);
+                
+                if (matchesSearch) {
+                    row.style.display = '';
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+            
+            updateTransactionFilterSummary(visibleCount);
+        }
+        
+        // Filter transactions by type
+        function filterTransactions() {
+            const filterType = document.getElementById('transactionTypeFilter').value;
+            const rows = document.querySelectorAll('#transactionTable tbody .transaction-row');
+            let visibleCount = 0;
+            
+            rows.forEach(row => {
+                const transactionType = row.querySelector('.badge').textContent.trim().toUpperCase();
+                
+                const matchesFilter = filterType === 'all' || transactionType === filterType;
+                
+                if (matchesFilter && row.style.display !== 'none') {
+                    row.style.display = '';
+                    visibleCount++;
+                } else if (!matchesFilter) {
+                    row.style.display = 'none';
+                }
+            });
+            
+            // Re-apply search if there's a search term
+            const searchTerm = document.getElementById('transactionSearch').value;
+            if (searchTerm) {
+                searchTransactions();
+            } else {
+                updateTransactionFilterSummary(visibleCount);
+            }
+        }
+        
+        // Sort transactions
+        function sortTransactions() {
+            const sortBy = document.getElementById('transactionSort').value;
+            const tbody = document.querySelector('#transactionTable tbody');
+            const rows = Array.from(tbody.querySelectorAll('.transaction-row'));
+            
+            rows.sort((a, b) => {
+                let aVal, bVal;
+                
+                switch(sortBy) {
+                    case 'date-desc':
+                        aVal = new Date(a.querySelector('.date-full').textContent);
+                        bVal = new Date(b.querySelector('.date-full').textContent);
+                        return bVal - aVal;
+                        
+                    case 'date-asc':
+                        aVal = new Date(a.querySelector('.date-full').textContent);
+                        bVal = new Date(b.querySelector('.date-full').textContent);
+                        return aVal - bVal;
+                        
+                    case 'amount-desc':
+                        aVal = parseFloat(a.querySelector('.fs-6, .transaction-amount').textContent.replace(/[$,+-]/g, ''));
+                        bVal = parseFloat(b.querySelector('.fs-6, .transaction-amount').textContent.replace(/[$,+-]/g, ''));
+                        return bVal - aVal;
+                        
+                    case 'amount-asc':
+                        aVal = parseFloat(a.querySelector('.fs-6, .transaction-amount').textContent.replace(/[$,+-]/g, ''));
+                        bVal = parseFloat(b.querySelector('.fs-6, .transaction-amount').textContent.replace(/[$,+-]/g, ''));
+                        return aVal - bVal;
+                        
+                    default:
+                        return 0;
+                }
+            });
+            
+            // Re-append sorted rows
+            rows.forEach(row => tbody.appendChild(row));
+            
+            // Re-apply filters and search
+            filterTransactions();
+            const searchTerm = document.getElementById('transactionSearch').value;
+            if (searchTerm) {
+                searchTransactions();
+            }
+        }
+        
+        // Update filter summary
+        function updateTransactionFilterSummary(visibleCount) {
+            const summaryDiv = document.getElementById('transactionFilterSummary');
+            const summaryText = document.getElementById('filterResultsText');
+            const countSpan = document.getElementById('transactionCount');
+            const searchTerm = document.getElementById('transactionSearch').value;
+            const filterType = document.getElementById('transactionTypeFilter').value;
+            
+            if (searchTerm || filterType !== 'all') {
+                summaryDiv.classList.remove('d-none');
+                summaryText.textContent = `Showing ${visibleCount} of ${totalTransactionCount} transactions`;
+                countSpan.textContent = visibleCount;
+            } else {
+                summaryDiv.classList.add('d-none');
+                countSpan.textContent = totalTransactionCount;
+            }
+        }
+        
+        // Clear all transaction filters
+        function clearTransactionFilters() {
+            document.getElementById('transactionSearch').value = '';
+            document.getElementById('transactionTypeFilter').value = 'all';
+            document.getElementById('transactionSort').value = 'date-desc';
+            
+            // Show all rows
+            const rows = document.querySelectorAll('#transactionTable tbody .transaction-row');
+            rows.forEach(row => {
+                row.style.display = '';
+            });
+            
+            // Hide filter summary
+            document.getElementById('transactionFilterSummary').classList.add('d-none');
+            document.getElementById('transactionCount').textContent = totalTransactionCount;
+            
+            // Re-sort by newest first
+            sortTransactions();
+        }
+        
+        // Auto-refresh functionality (optional)
+        function autoRefreshTransactions() {
+            // This could be implemented to periodically refresh transaction data
+            console.log('Auto-refresh would happen here');
+        }
+        
+        // Add loading animation for better UX
+        function showLoading() {
+            const tbody = document.querySelector('#transactionTable tbody');
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="6" class="text-center py-5">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading transactions...</span>
+                        </div>
+                        <p class="mt-2 text-muted">Loading transaction history...</p>
+                    </td>
+                </tr>
+            `;
+        }
+    </script>
+</body>
+</html>
